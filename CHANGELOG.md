@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Resolve shared `.jj/djo-state` from secondary workspaces by joining the `.jj/repo` pointer relative to `.jj`, matching jj.  Else, commands like `djo switch` from a secondary workspace fail with error:
+    ```
+    PathNotFoundException: Cannot open file, path = '../../YOUR_PRIMARY_WORKSPACE/.jj/djo-state' (OS Error: No such file or directory, errno = 2)
+    ```
+
 ## [0.2.2] - 2026-06-15
 
 ### Added

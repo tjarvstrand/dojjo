@@ -4,18 +4,24 @@ import 'package:dojjo/src/jj.dart';
 import 'package:dojjo/src/util/extensions.dart';
 import 'package:path/path.dart' as p;
 
-/// The shared .jj dir for the repo. In a primary workspace, `.jj/repo` is a
-/// directory; in secondary workspaces it's a text file pointing to the
-/// primary's `.jj/repo`. We resolve back to the parent `.jj` dir either way.
-Future<String> _jjDir() async {
-  final jjDir = p.join(await workspaceRoot(), '.jj');
+/// The shared `.jj` dir for the repo. In a primary workspace, `.jj/repo` is a
+/// directory; in secondary workspaces it's a text file whose contents are a
+/// path to the primary's `.jj/repo`, relative to `.jj` (see jj's
+/// `DefaultWorkspaceLoader`).
+String sharedJjDirForWorkspace(String workspaceRoot) {
+  final jjDir = p.join(workspaceRoot, '.jj');
   final repoEntry = File(p.join(jjDir, 'repo'));
   if (repoEntry.existsSync() && FileSystemEntity.typeSync(repoEntry.path) == FileSystemEntityType.file) {
-    final repoPath = repoEntry.readAsStringSync().trim();
-    return p.dirname(repoPath);
+    final repoPointer = repoEntry.readAsStringSync().trim();
+    final resolvedRepoDir = p.isAbsolute(repoPointer)
+        ? p.normalize(repoPointer)
+        : p.normalize(p.join(jjDir, repoPointer));
+    return p.dirname(resolvedRepoDir);
   }
   return jjDir;
 }
+
+Future<String> _jjDir() async => sharedJjDirForWorkspace(await workspaceRoot());
 
 /// The root of the primary (default) workspace.
 Future<String> primaryWorkspaceRoot() async => p.dirname(await _jjDir());
