@@ -1,3 +1,4 @@
+import 'package:dojjo/src/state.dart';
 import 'package:dojjo/src/template.dart';
 import 'package:test/test.dart';
 
@@ -85,6 +86,20 @@ void main() {
     test('works via template filter', () {
       final result = renderTemplate('{{ name | sanitize_db }}', name: 'feat/auth', repoPath: '/repo');
       expect(result, startsWith('feat_auth_'));
+    });
+  });
+
+  group('workspaceNameForRoot', () {
+    test('returns matching workspace name', () {
+      expect(workspaceNameForRoot('/repo/main', {'feat': '/repo/feat', 'default': '/repo/main'}), equals('default'));
+    });
+
+    test('canonicalizes paths before comparing', () {
+      expect(workspaceNameForRoot('/repo/main/', {'default': '/repo/./main'}), equals('default'));
+    });
+
+    test('returns null when no workspace matches', () {
+      expect(workspaceNameForRoot('/repo/main', {'feat': '/repo/feat'}), isNull);
     });
   });
 

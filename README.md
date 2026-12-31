@@ -185,6 +185,7 @@ Used in `workspace-path`, hook commands, aliases, and `--execute`:
 | `upstream` | Bookmark upstream (e.g. `name@origin`) |
 | `default_branch` | Default branch/trunk name |
 | `primary_worktree_path` / `primary_workspace_path` | Default workspace root path |
+| `primary_worktree_name` / `primary_workspace_name` | Default workspace name (e.g. `default`) |
 | `remote` | Primary remote name |
 | `remote_url` | Primary remote URL |
 | `target` | Merge target name (merge hooks only) |

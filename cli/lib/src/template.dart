@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dojjo/src/jj.dart';
+import 'package:dojjo/src/state.dart';
 import 'package:dojjo/src/util/extensions.dart';
 import 'package:jinja/jinja.dart';
 import 'package:path/path.dart' as p;
@@ -88,19 +89,16 @@ Future<Map<String, Object?>> buildFullContext({
     // No trunk.
   }
 
-  // Primary (default) workspace/worktree path.
+  // Primary workspace/worktree (the checkout that owns the shared .jj store).
   try {
-    final primaryPath = await workspaceRoot('default');
+    final primaryPath = await primaryWorkspaceRoot();
     context['primary_worktree_path'] = primaryPath;
     context['primary_workspace_path'] = primaryPath;
+    final primaryName = await primaryWorkspaceName();
+    context['primary_worktree_name'] = primaryName;
+    context['primary_workspace_name'] = primaryName;
   } on CommandError {
-    try {
-      final primaryPath = await workspaceRoot();
-      context['primary_worktree_path'] = primaryPath;
-      context['primary_workspace_path'] = primaryPath;
-    } on CommandError {
-      // Can't determine primary workspace.
-    }
+    // Can't determine primary workspace.
   }
 
   // Base worktree/workspace path (same as primary).
