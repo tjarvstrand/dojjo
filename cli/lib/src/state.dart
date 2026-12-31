@@ -20,6 +20,30 @@ Future<String> _jjDir() async {
 /// The root of the primary (default) workspace.
 Future<String> primaryWorkspaceRoot() async => p.dirname(await _jjDir());
 
+/// jj workspace name for the primary checkout (e.g. `default`), or `default` if none matches.
+Future<String> primaryWorkspaceName() async {
+  final primaryRoot = p.canonicalize(await primaryWorkspaceRoot());
+  final workspaces = await workspaceListRich();
+  for (final workspace in workspaces) {
+    final root = await workspaceRoot(workspace.name).ignoreErrors<CommandError>();
+    if (root != null && p.canonicalize(root) == primaryRoot) {
+      return workspace.name;
+    }
+  }
+  return 'default';
+}
+
+/// Looks up a workspace name by canonical root path.
+String? workspaceNameForRoot(String primaryRoot, Map<String, String> workspaceRootsByName) {
+  final canonicalPrimary = p.canonicalize(primaryRoot);
+  for (final entry in workspaceRootsByName.entries) {
+    if (p.canonicalize(entry.value) == canonicalPrimary) {
+      return entry.key;
+    }
+  }
+  return null;
+}
+
 Future<File> _jjStateFile() async => File(p.join(await _jjDir(), 'djo-state'));
 
 /// The djo logs directory, shared across all workspaces.
